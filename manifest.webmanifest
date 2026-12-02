@@ -16,6 +16,7 @@
   ],
   "shortcuts": [
     { "name": "Logs", "url": "logs.html" },
-    { "name": "Laden", "url": "logs.html#laden" }
+    { "name": "Laden", "url": "logs.html#laden" },
+    { "name": "Bluelink", "url": "bluelink.html" }
   ]
 }

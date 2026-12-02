@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ioniq 6 Bluelink</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0e1216">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Bluelink-Daten (taegliche GitHub Action in Ioniq6-logs/logs/bluelink): Stand, km pro Monat,
+   Verbrauch pro Tag mit Aufteilung, Fahrtenliste und Abgleich mit den ESP-Logs */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --fg: #141a21; --muted: #5a6572; --line: #dfe4ea; --grid: #e9edf1;
+  --accent: #1f6fd1;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s0: #9aa5b1;
+  --sel: rgba(42,120,214,.14); --warn: #c2410c;
+  --font-display: "Saira", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1216; --surface: #161b21; --fg: #e7ebef; --muted: #98a2ad; --line: #283039; --grid: #222930;
+    --accent: #5b9cf0; --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s0: #5d6874; --sel: rgba(57,135,229,.22);
+    --warn: #f08a4b; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1216; --surface: #161b21; --fg: #e7ebef; --muted: #98a2ad; --line: #283039; --grid: #222930;
+  --accent: #5b9cf0; --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s0: #5d6874; --sel: rgba(57,135,229,.22);
+  --warn: #f08a4b; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.45; }
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+.wrap { max-width: 1360px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; display: grid; gap: 18px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; letter-spacing: .01em; margin: 0; line-height: 1.1; }
+.sub { color: var(--muted); margin: 4px 0 0; }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 6px; font-weight: 500; }
+.nav a[aria-current="page"] { background: var(--surface); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
+button { font: inherit; font-weight: 500; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 6px 11px; border-radius: 6px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.tile { padding: 12px 14px; box-shadow: 1px 1px 0 var(--line); display: grid; gap: 2px; min-width: 0; }
+.tile .k { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; }
+.tile .v { font-family: var(--font-display); font-weight: 500; font-size: 1.45rem; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tile .v small { font-family: var(--font-body); font-size: .8rem; color: var(--muted); font-weight: 400; margin-left: 3px; }
+.tile .n { color: var(--muted); font-size: .78rem; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; align-items: start; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 10px; min-width: 0; display: grid; gap: 8px; }
+.card h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.1rem; margin: 0; }
+.card h2 em { font-style: normal; color: var(--muted); font-family: var(--font-body); font-size: .8rem; font-weight: 400; margin-left: 6px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: center; }
+.seg { display: flex; gap: 4px; flex-wrap: wrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: .82rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.legend b { font-family: var(--font-mono); font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
+svg.chart { display: block; width: 100%; height: 220px; overflow: visible; }
+svg.chart text { fill: var(--muted); font-family: var(--font-body); font-size: 11px; font-variant-numeric: tabular-nums; }
+svg.chart .gl { stroke: var(--grid); stroke-width: 1; }
+svg.chart .base { stroke: var(--line); stroke-width: 1; }
+svg.chart .hit { fill: transparent; }
+svg.chart .hit:hover, svg.chart .hit.on { fill: var(--sel); }
+.split { display: flex; height: 26px; border-radius: 6px; overflow: hidden; gap: 2px; }
+.split div { display: grid; place-items: center; color: #fff; font-size: .78rem; font-weight: 600; min-width: 0; overflow: hidden; white-space: nowrap; }
+.splitlab { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: .82rem; color: var(--muted); }
+.splitlab b { color: var(--fg); font-family: var(--font-mono); font-weight: 500; }
+.tip { position: fixed; z-index: 30; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; box-shadow: 0 4px 16px rgba(0,0,0,.14); font-size: .82rem; min-width: 150px; }
+.tip b { font-weight: 600; display: block; margin-bottom: 2px; }
+.tip div { display: flex; justify-content: space-between; gap: 14px; }
+.tip span { color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+.tip i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.tip em { font-style: normal; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+th { text-align: right; font-weight: 500; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; position: sticky; top: 0; background: var(--surface); }
+td { text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th:first-child, td:first-child, th.l, td.l { text-align: left; }
+tr.day td { border-top: 1px solid var(--line); }
+td.mini { width: 120px; min-width: 90px; }
+.mbar { display: flex; height: 8px; gap: 1px; border-radius: 3px; overflow: hidden; }
+.mbar i { display: block; min-width: 1px; }
+.diff.up { color: var(--warn); }
+.muted { color: var(--muted); }
+.more { justify-self: center; }
+.empty { background: var(--surface); border: 1.5px dashed var(--line); border-radius: 10px; padding: 30px 20px; text-align: center; color: var(--muted); }
+.empty strong { color: var(--fg); display: block; font-size: 1.05rem; margin-bottom: 4px; }
+.gh { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: grid; gap: 8px; font-size: .85rem; max-width: 640px; }
+.gh input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); width: 100%; min-width: 0; }
+.gh .row { display: flex; gap: 6px; }
+.gh p { margin: 0; color: var(--muted); }
+.note { color: var(--muted); font-size: .8rem; max-width: 80ch; margin: 0; }
+details.tv summary { cursor: pointer; color: var(--muted); font-size: .82rem; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { h1 { font-size: 1.5rem; } .tile .v { font-size: 1.25rem; } svg.chart { height: 180px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Ioniq 6 Bluelink</h1>
+      <p class="sub" id="sub">Daten aus der Hyundai-Cloud, täglich abgerufen</p>
+    </div>
+    <nav class="nav" aria-label="Bereiche"><a href="./">Live</a><a href="logs.html">Logs</a><a href="logs.html#laden">Laden</a><a href="bluelink.html" aria-current="page">Bluelink</a></nav>
+  </header>
+
+  <div class="tiles" id="tiles" hidden></div>
+
+  <div id="content" hidden>
+    <div class="grid2">
+      <section class="card">
+        <div class="top"><h2>Kilometer pro Monat<em id="monthNote"></em></h2></div>
+        <svg class="chart" id="months" role="img" aria-label="Kilometer pro Monat"></svg>
+      </section>
+      <section class="card">
+        <div class="top">
+          <h2>Verbrauch pro Tag<em id="dayNote"></em></h2>
+          <div class="seg" id="range" role="group" aria-label="Zeitraum">
+            <button type="button" data-d="30" aria-pressed="true">30 Tage</button><button type="button" data-d="90">90 Tage</button><button type="button" data-d="0">alles</button>
+          </div>
+        </div>
+        <div class="legend" id="dayLegend"></div>
+        <svg class="chart" id="days" role="img" aria-label="Verbrauch pro Tag nach Bereich"></svg>
+        <div class="split" id="split"></div>
+        <div class="splitlab" id="splitlab"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" id="tripsCard" hidden>
+    <div class="top"><h2>Fahrten<em id="tripNote"></em></h2></div>
+    <div class="tbl"><table id="trips"></table></div>
+    <button type="button" class="more" id="moreTrips" hidden>Weitere Fahrten</button>
+  </section>
+
+  <section class="card" id="cmpCard" hidden>
+    <div class="top"><h2>Bluelink gegen ESP<em>Tage mit ESP-Log, Energie in kWh</em></h2></div>
+    <div class="tiles" id="cmpTiles"></div>
+    <div class="tbl"><table id="cmp"></table></div>
+    <p class="note">Bluelink zählt den Antrieb netto (Rekuperation abgezogen), der ESP-Wert ist für den Vergleich genauso gerechnet. Fehlt am ESP ein Teil der Fahrten (Log später gestartet, Adapter nicht verbunden), ist die ESP-Strecke kürzer, dann taugt der Tag nicht zum Vergleich.</p>
+  </section>
+
+  <div class="empty" id="empty" hidden><strong id="emptyHead">Noch keine Bluelink-Daten</strong><span id="emptyText"></span></div>
+
+  <details class="gh" id="ghbox">
+    <summary>GitHub-Zugang</summary>
+    <p>Die Bluelink-Daten liegen im privaten Repo <b>Ioniq6-logs</b> (<code>logs/bluelink</code>). Es gilt derselbe Schlüssel wie in „Logs“: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token</a> nur für dieses Repo, „Contents: Read-only“. Er bleibt nur auf diesem Gerät.</p>
+    <div class="row"><input id="token" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub-Schlüssel"><button type="button" id="saveToken">Speichern</button></div>
+    <p id="ghstate"></p>
+  </details>
+
+  <p class="note">Bluelink liefert Tageswerte und einzelne Fahrten der letzten Wochen sowie km pro Monat; eine GitHub Action holt sie jeden Morgen und führt sie mit früheren Abrufen zusammen. Strecken kommen von Bluelink auf ganze km gerundet. Gesamt = Antrieb (netto) + Klima + Elektronik + Akkupflege.</p>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const nf = (d) => new Intl.NumberFormat("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmt = (v, d = 1) => (Number.isFinite(v) ? nf(d).format(v) : "–");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const PARTS = [
+  { k: "antrieb", name: "Antrieb", c: "--s1" },
+  { k: "klima", name: "Klima", c: "--s2" },
+  { k: "elektronik", name: "Elektronik", c: "--s3" },
+  { k: "akkupflege", name: "Akkupflege", c: "--s4" },
+];
+const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ---------- Laden aus dem privaten Repo (gleicher Schluessel wie logs.html) ----------
+const REPO = "Darshumar/Ioniq6-logs", DIR = "logs/bluelink";
+const getToken = () => { try { return localStorage.getItem("gh_token") || ""; } catch { return ""; } };
+async function gh(path, raw) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+    headers: { Authorization: `Bearer ${getToken()}`, Accept: raw ? "application/vnd.github.raw" : "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+    cache: "no-store",
+  });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(r.status === 401 ? "Schlüssel ungültig oder abgelaufen" : r.status === 403 ? "Schlüssel hat keinen Zugriff auf Ioniq6-logs" : `GitHub antwortet ${r.status}`);
+  return raw ? r.text() : r.json();
+}
+function csv(text) {
+  if (!text) return [];
+  const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim());
+  const head = lines.shift().split(";").map((h) => h.trim());
+  return lines.map((l) => { const c = l.split(";"), o = {}; head.forEach((h, i) => (o[h] = (c[i] ?? "").trim())); return o; });
+}
+const num = (v) => (v === "" || v == null ? NaN : Number(String(v).replace(",", ".")));
+// mehrere Abrufe: pro Schluessel den neuesten nehmen
+function latest(rows, key) {
+  const m = new Map();
+  for (const r of rows) { const o = m.get(r[key]); if (!o || (r.abgerufen || "") >= (o.abgerufen || "")) m.set(r[key], r); }
+  return [...m.values()];
+}
+
+const D = {};
+async function load() {
+  const st = $("#ghstate");
+  if (!getToken()) { st.textContent = "Kein Schlüssel gespeichert."; $("#ghbox").open = true; showEmpty("GitHub-Schlüssel fehlt", "Trag unten unter „GitHub-Zugang“ denselben Schlüssel ein wie in „Logs“."); return; }
+  st.textContent = "Lade Bluelink-Daten …"; $("#sub").textContent = "Lade Bluelink-Daten …";
+  try {
+    const names = ["bluelink_tage.csv", "bluelink_fahrten.csv", "bluelink_monate.csv", "bluelink_stand.csv", "vergleich.csv", "vergleich_fahrten.csv"];
+    const txt = await Promise.all(names.map((n) => gh(`${DIR}/${n}`, true)));
+    [D.tage, D.fahrten, D.monate, D.stand, D.vgl, D.vglF] = txt.map(csv);
+    D.tage = latest(D.tage, "datum").sort((a, b) => a.datum.localeCompare(b.datum));
+    D.fahrten = latest(D.fahrten, "id").sort((a, b) => b.start.localeCompare(a.start));
+    D.monate = latest(D.monate, "monat").sort((a, b) => a.monat.localeCompare(b.monat));
+    D.vglF = new Map(D.vglF.map((r) => [r.id, r]));
+    st.textContent = `${D.tage.length} Tage, ${D.fahrten.length} Fahrten geladen.`;
+    if (!D.tage.length && !D.fahrten.length) { showEmpty("Noch keine Bluelink-Daten", "Im Repo liegt noch nichts unter logs/bluelink. Die Action „Bluelink“ läuft jeden Morgen um 04:17 Uhr oder per „Run workflow“."); return; }
+    $("#empty").hidden = true;
+    render();
+  } catch (e) { st.textContent = e.message; $("#ghbox").open = true; showEmpty("Laden fehlgeschlagen", e.message); }
+}
+function showEmpty(h, t) { $("#emptyHead").textContent = h; $("#emptyText").textContent = t; $("#empty").hidden = false; $("#sub").textContent = "Daten aus der Hyundai-Cloud, täglich abgerufen"; }
+$("#token").value = getToken();
+$("#saveToken").onclick = () => { try { localStorage.setItem("gh_token", $("#token").value.trim()); } catch {} load(); };
+
+// ---------- Darstellung ----------
+const dShort = (iso) => { const [y, m, d] = iso.split("-"); return `${+d}.${+m}.`; };
+const dLong = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric", year: "numeric" });
+const hm = (iso) => new Date(iso).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+const MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+const kwh = (r, k) => num(r[k + "_wh"]) / 1000;
+const tile = (k, v, u, n) => `<div class="tile"><span class="k">${k}</span><span class="v">${v}${u ? `<small>${u}</small>` : ""}</span>${n ? `<span class="n">${n}</span>` : ""}</div>`;
+
+let range = 30, tripN = 40;
+function render() {
+  const stand = D.stand[D.stand.length - 1];
+  const last = D.tage[D.tage.length - 1];
+  $("#sub").textContent = stand ? `Stand ${new Date(stand.abgerufen).toLocaleString("de-DE", { day: "numeric", month: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit" })} · ${D.tage.length} Tage · ${D.fahrten.length} Fahrten` : "Daten aus der Hyundai-Cloud";
+  // Kennzahlen: Fahrzeugstand + letzte 30 Tage
+  const from = addDays(last ? last.datum : today(), -29);
+  const t30 = D.tage.filter((r) => r.datum >= from);
+  const km30 = sum(t30, (r) => num(r.strecke_km)), e30 = sum(t30, (r) => kwh(r, "gesamt")), rek30 = sum(t30, (r) => kwh(r, "rekuperation"));
+  let h = "";
+  if (stand) {
+    h += tile("Kilometerstand", fmt(num(stand.km_stand), 0), "km", `Auto meldete ${new Date(stand.fahrzeug_stand.replace(" ", "T")).toLocaleString("de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}`);
+    h += tile("Ladestand", fmt(num(stand.soc_pct), 0), "%");
+    h += tile("Akkugesundheit", fmt(num(stand.soh_pct), 0), "% SoH");
+  }
+  h += tile("Strecke 30 Tage", fmt(km30, 0), "km", `${t30.filter((r) => num(r.strecke_km) > 0).length} Fahrtage`);
+  h += tile("Energie 30 Tage", fmt(e30, 0), "kWh");
+  h += tile("Verbrauch 30 Tage", fmt(km30 ? e30 / km30 * 100 : NaN, 1), "kWh/100 km");
+  h += tile("Rekuperation", fmt(rek30, 0), "kWh", "30 Tage, im Antrieb schon abgezogen");
+  $("#tiles").innerHTML = h; $("#tiles").hidden = false;
+  $("#content").hidden = false;
+  drawMonths(); drawDays(); renderTrips(); renderCmp();
+}
+const sum = (a, f) => a.reduce((s, r) => s + (Number.isFinite(f(r)) ? f(r) : 0), 0);
+const today = () => new Date().toISOString().slice(0, 10);
+function addDays(iso, n) { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function niceMax(v, steps = 4) { const raw = v / steps, p = 10 ** Math.floor(Math.log10(raw || 1)), m = raw / p; const s = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; return { step: s, max: s * Math.ceil(v / s || 1) }; }
+
+// Tooltip
+const tip = $("#tip");
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.hidden = false;
+  const r = tip.getBoundingClientRect(), x = ev.clientX + 14, y = ev.clientY + 14;
+  tip.style.left = Math.min(x, innerWidth - r.width - 8) + "px";
+  tip.style.top = (y + r.height > innerHeight - 8 ? ev.clientY - r.height - 10 : y) + "px";
+}
+const hideTip = () => (tip.hidden = true);
+const tipRow = (name, val, color) => `<div><span>${color ? `<i style="background:var(${color})"></i>` : ""}${name}</span><em>${val}</em></div>`;
+
+// Saeulen mit gerundetem Kopf (4 px), Fuss bleibt eckig an der Grundlinie
+function barPath(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h); if (h <= 0) return "";
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function axis(svg, W, H, P, max, step, unit) {
+  let g = "";
+  for (let v = 0; v <= max + 1e-9; v += step) {
+    const y = P.t + (H - P.t - P.b) * (1 - v / max);
+    g += `<line class="${v ? "gl" : "base"}" x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}"/><text x="${P.l - 6}" y="${y + 4}" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)}</text>`;
+  }
+  return g + `<text x="${P.l - 6}" y="${P.t - 8}" text-anchor="end">${unit}</text>`;
+}
+function hook(svg, items) {
+  svg.querySelectorAll(".hit").forEach((el, i) => {
+    el.addEventListener("pointermove", (ev) => showTip(ev, items[i]));
+    el.addEventListener("pointerleave", hideTip);
+  });
+}
+
+function drawMonths() {
+  const svg = $("#months"), W = svg.clientWidth || 500, H = svg.clientHeight || 220, P = { l: 44, r: 6, t: 22, b: 24 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const rows = D.monate.slice(-13);
+  if (!rows.length) { svg.innerHTML = ""; return; }
+  const cur = today().slice(0, 7);
+  const vals = rows.map((r) => num(r.km));
+  const { max, step } = niceMax(Math.max(...vals));
+  const n = rows.length, slot = (W - P.l - P.r) / n, bw = Math.max(4, slot - 6);
+  let g = axis(svg, W, H, P, max, step, "km"), hits = "", tips = [];
+  const ph = H - P.t - P.b;
+  const mean = vals.filter((_, i) => rows[i].monat !== cur);
+  const avg = mean.length ? mean.reduce((a, b) => a + b, 0) / mean.length : NaN;
+  rows.forEach((r, i) => {
+    const v = vals[i], h = ph * v / max, x = P.l + i * slot + (slot - bw) / 2, y = P.t + ph - h;
+    const part = r.monat === cur;
+    g += `<path d="${barPath(x, y, bw, h, 4)}" fill="var(${part ? "--s0" : "--s1"})"/>`;
+    const [yy, mm] = r.monat.split("-");
+    if (n <= 13 && (slot > 26 || i % 2 === 0)) g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${MONTHS[+mm - 1]}${+mm === 1 || i === 0 ? " " + yy.slice(2) : ""}</text>`;
+    hits += `<rect class="hit" x="${P.l + i * slot}" y="${P.t}" width="${slot}" height="${ph}"/>`;
+    tips.push(`<b>${MONTHS[+mm - 1]} ${yy}${part ? " (läuft)" : ""}</b>${tipRow("Strecke", fmt(v, 0) + " km")}${tipRow("pro Tag", fmt(v / (part ? +today().slice(8) : new Date(+yy, +mm, 0).getDate()), 0) + " km")}`);
+  });
+  // hoechster Wert und Mittel beschriften
+  const iMax = vals.indexOf(Math.max(...vals));
+  const xm = P.l + iMax * slot + slot / 2;
+  g += `<text x="${xm}" y="${P.t + ph - ph * vals[iMax] / max - 5}" text-anchor="middle" style="fill:var(--fg)">${fmt(vals[iMax], 0)}</text>`;
+  svg.innerHTML = g + hits; hook(svg, tips);
+  $("#monthNote").textContent = Number.isFinite(avg) ? `Ø ${fmt(avg, 0)} km je vollem Monat` : "";
+}
+
+function drawDays() {
+  const svg = $("#days"), W = svg.clientWidth || 700, H = svg.clientHeight || 220, P = { l: 40, r: 6, t: 22, b: 24 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const end = D.tage.length ? D.tage[D.tage.length - 1].datum : today();
+  const start = range ? addDays(end, -(range - 1)) : D.tage[0].datum;
+  const byDay = new Map(D.tage.map((r) => [r.datum, r]));
+  const days = []; for (let d = start; d <= end; d = addDays(d, 1)) days.push(d);
+  const val = (r, k) => (r ? Math.max(0, kwh(r, k)) : 0);
+  const tot = days.map((d) => PARTS.reduce((s, p) => s + val(byDay.get(d), p.k), 0));
+  const { max, step } = niceMax(Math.max(1, ...tot));
+  const n = days.length, slot = (W - P.l - P.r) / n, bw = Math.max(1, Math.min(28, slot - (slot > 6 ? 2 : 1)));
+  const ph = H - P.t - P.b, gap = n > 60 ? 0 : 1;
+  let g = axis(svg, W, H, P, max, step, "kWh"), hits = "", tips = [];
+  const every = Math.ceil(n / Math.max(2, Math.floor((W - P.l) / 46)));
+  days.forEach((d, i) => {
+    const r = byDay.get(d), x = P.l + i * slot + (slot - bw) / 2;
+    let y = P.t + ph;
+    const segs = PARTS.map((p) => ({ p, v: val(r, p.k) })).filter((s) => s.v > 0);
+    segs.forEach((s, j) => {
+      const h = ph * s.v / max; y -= h;
+      const hh = Math.max(0, h - (j ? gap : 0)); // Luecke zum Segment darunter
+      g += j === segs.length - 1 ? `<path d="${barPath(x, y, bw, hh, bw > 8 ? 3 : 1)}" fill="var(${s.p.c})"/>` : `<rect x="${x}" y="${y}" width="${bw}" height="${hh}" fill="var(${s.p.c})"/>`;
+    });
+    if (i % every === 0) g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${dShort(d)}</text>`;
+    hits += `<rect class="hit" x="${P.l + i * slot}" y="${P.t}" width="${slot}" height="${ph}"/>`;
+    const km = r ? num(r.strecke_km) : 0;
+    tips.push(`<b>${dLong(d)}</b>` + (r ? PARTS.map((p) => tipRow(p.name, fmt(val(r, p.k), 2) + " kWh", p.c)).join("") +
+      tipRow("Gesamt", fmt(tot[i], 2) + " kWh") + tipRow("Strecke", fmt(km, 0) + " km") + (km > 0 ? tipRow("je 100 km", fmt(tot[i] / km * 100, 1) + " kWh") : "") +
+      tipRow("Rekuperation", fmt(kwh(r, "rekuperation"), 2) + " kWh") : `<div><span>keine Daten</span></div>`));
+  });
+  svg.innerHTML = g + hits; hook(svg, tips);
+  // Aufteilung im Zeitraum
+  const rows = days.map((d) => byDay.get(d)).filter(Boolean);
+  const totals = PARTS.map((p) => sum(rows, (r) => Math.max(0, kwh(r, p.k))));
+  const all = totals.reduce((a, b) => a + b, 0), km = sum(rows, (r) => num(r.strecke_km));
+  $("#dayLegend").innerHTML = PARTS.map((p) => `<span><i style="background:var(${p.c})"></i>${p.name}</span>`).join("");
+  $("#split").innerHTML = PARTS.map((p, i) => totals[i] > 0 ? `<div style="flex:${totals[i]};background:var(${p.c})" title="${p.name}">${totals[i] / all > .07 ? Math.round(totals[i] / all * 100) + " %" : ""}</div>` : "").join("");
+  $("#splitlab").innerHTML = PARTS.map((p, i) => `<span>${p.name} <b>${fmt(totals[i], 1)} kWh</b> · ${fmt(all ? totals[i] / all * 100 : NaN, 0)} %</span>`).join("");
+  $("#dayNote").textContent = `${fmt(all, 0)} kWh · ${fmt(km, 0)} km · ${fmt(km ? all / km * 100 : NaN, 1)} kWh/100 km`;
+}
+$("#range").onclick = (ev) => {
+  const b = ev.target.closest("button"); if (!b) return;
+  range = +b.dataset.d; document.querySelectorAll("#range button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  drawDays();
+};
+
+function miniBar(r) {
+  const v = PARTS.map((p) => Math.max(0, kwh(r, p.k))), t = v.reduce((a, b) => a + b, 0);
+  if (!t) return "";
+  return `<div class="mbar" title="${PARTS.map((p, i) => `${p.name} ${Math.round(v[i] / t * 100)} %`).join(", ")}">${PARTS.map((p, i) => v[i] > 0 ? `<i style="flex:${v[i]};background:var(${p.c})"></i>` : "").join("")}</div>`;
+}
+function renderTrips() {
+  const list = D.fahrten;
+  if (!list.length) { $("#tripsCard").hidden = true; return; }
+  $("#tripsCard").hidden = false;
+  let h = `<thead><tr><th class="l">Datum</th><th class="l">Zeit</th><th>km</th><th>Dauer</th><th>Ø km/h</th><th>kWh</th><th>kWh/100 km</th><th class="l">Aufteilung</th><th>Reku kWh</th><th class="l">ESP-Log</th></tr></thead><tbody>`;
+  let prev = "";
+  for (const r of list.slice(0, tripN)) {
+    const km = num(r.strecke_km), e = kwh(r, "gesamt"), v = D.vglF.get(r.id);
+    const day = r.datum !== prev; prev = r.datum;
+    let esp = '<span class="muted">–</span>';
+    if (v && v.esp_dateien) {
+      const f = v.esp_dateien.split(" ")[0], ek = num(v.esp_gesamt_kwh);
+      esp = `<a href="logs.html?f=${encodeURIComponent(f)}" title="${esc(v.esp_dateien)}">${fmt(ek, 2)} kWh · ${fmt(num(v.esp_km), 0)} km</a>`;
+    }
+    h += `<tr class="${day ? "day" : ""}"><td>${day ? dLong(r.datum) : ""}</td><td class="l">${hm(r.start)}–${hm(r.ende)}</td><td>${fmt(km, 0)}</td><td>${fmt(num(r.fahrzeit_min), 0)} min</td><td>${fmt(num(r.schnitt_kmh), 0)}</td><td>${fmt(e, 2)}</td><td>${km >= 3 ? fmt(e / km * 100, 1) : '<span class="muted">' + fmt(e / km * 100, 0) + "</span>"}</td><td class="l mini">${miniBar(r)}</td><td>${fmt(kwh(r, "rekuperation"), 2)}</td><td class="l">${esp}</td></tr>`;
+  }
+  $("#trips").innerHTML = h + "</tbody>";
+  const espN = list.filter((r) => D.vglF.get(r.id)?.esp_dateien).length;
+  $("#tripNote").textContent = `${list.length} Fahrten, ${espN} davon mit ESP-Log`;
+  $("#moreTrips").hidden = tripN >= list.length;
+}
+$("#moreTrips").onclick = () => { tripN += 60; renderTrips(); };
+
+function renderCmp() {
+  const rows = D.vgl.filter((r) => r.esp_dateien && Number.isFinite(num(r.esp_gesamt_kwh))).sort((a, b) => b.datum.localeCompare(a.datum));
+  if (!rows.length) { $("#cmpCard").hidden = true; return; }
+  $("#cmpCard").hidden = false;
+  // fuer die Summe nur Tage, an denen der ESP die Strecke weitgehend hat (+-10 %)
+  const good = rows.filter((r) => Math.abs(num(r.esp_km) - num(r.bl_km)) <= Math.max(2, num(r.bl_km) * 0.1));
+  const S = (k) => sum(good, (r) => num(r[k]));
+  const pct = (a, b) => (b ? (a / b - 1) * 100 : NaN);
+  const sgn = (v) => (v > 0 ? "+" : "") + fmt(v, 0) + " %";
+  let t = tile("Vergleichbare Tage", fmt(good.length, 0), "", `von ${rows.length} mit ESP-Log`);
+  t += tile("Gesamt", sgn(pct(S("esp_gesamt_kwh"), S("bl_gesamt_kwh"))), "", `ESP ${fmt(S("esp_gesamt_kwh"), 0)} · Bluelink ${fmt(S("bl_gesamt_kwh"), 0)} kWh`);
+  for (const [k, n] of [["antrieb", "Antrieb"], ["klima", "Klima"], ["elektronik", "Elektronik"], ["rekuperation", "Rekuperation"]])
+    t += tile(n, sgn(pct(S("esp_" + k + "_kwh"), S("bl_" + k + "_kwh"))), "", `ESP ${fmt(S("esp_" + k + "_kwh"), 1)} · BL ${fmt(S("bl_" + k + "_kwh"), 1)}`);
+  $("#cmpTiles").innerHTML = t;
+  const cell = (r, k) => { const a = num(r["bl_" + k]), b = num(r["esp_" + k]); return `<td>${fmt(a, k.endsWith("km") ? 0 : 2)}</td><td>${fmt(b, k.endsWith("km") ? 0 : 2)}</td>`; };
+  let h = `<thead><tr><th class="l">Tag</th><th>km BL</th><th>km ESP</th><th>Gesamt BL</th><th>Gesamt ESP</th><th>Abw.</th><th>Antrieb BL</th><th>Antrieb ESP</th><th>Klima BL</th><th>Klima ESP</th><th>Elektr. BL</th><th>Elektr. ESP</th></tr></thead><tbody>`;
+  for (const r of rows) {
+    const d = pct(num(r.esp_gesamt_kwh), num(r.bl_gesamt_kwh)), ok = good.includes(r);
+    h += `<tr${ok ? "" : ' class="muted" title="ESP-Strecke weicht ab, Tag nicht vergleichbar"'}><td>${dLong(r.datum)}</td>${cell(r, "km")}${cell(r, "gesamt_kwh")}<td class="diff${d > 0 ? " up" : ""}">${ok ? sgn(d) : "–"}</td>${cell(r, "antrieb_kwh")}${cell(r, "klima_kwh")}${cell(r, "elektronik_kwh")}</tr>`;
+  }
+  $("#cmp").innerHTML = h + "</tbody>";
+}
+
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (D.tage) { drawMonths(); drawDays(); } }, 150); });
+load();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

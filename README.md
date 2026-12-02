@@ -14,6 +14,10 @@ https://darshumar.github.io/ioniq6-logger/
   und von der Säule, Spitzen- und Mittelleistung, Dauer, Zeit 10 (20) → 80 %, Akkutemperatur und -heizung, dazu
   die Ladekurve (kW über Ladestand) mit früheren Ladungen gleicher Art zum Vergleich. Die Liste wird einmal aus
   allen Logs gesucht und auf dem Gerät gemerkt; danach lädt die App nur neue oder geänderte Logs nach.
+- **Bluelink** (`bluelink.html`): Daten aus der Hyundai-Cloud, die eine tägliche GitHub Action in
+  `Ioniq6-logs/logs/bluelink` ablegt (gleicher Schlüssel wie bei „Logs“): Kilometerstand, Ladestand, SoH,
+  km pro Monat, Verbrauch pro Tag aufgeteilt in Antrieb/Klima/Elektronik/Akkupflege, Fahrtenliste mit Verweis
+  auf das passende ESP-Log und der Abgleich Bluelink gegen ESP pro Tag.
 
 Installieren unter Windows: Seite in Edge öffnen → Menü „…“ → Apps → „Diese Website als App installieren“
 (in Chrome: Symbol rechts in der Adressleiste). Danach startet „Ioniq 6“ aus dem Startmenü im eigenen Fenster.
